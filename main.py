@@ -32,10 +32,18 @@ def main():
         raise ValueError("entry is only white space")
     if LINE.count(".") != 1:
         raise ValueError("entry must be exactly one sentence")
+    if not LINE.strip().endswith("."):
+        raise ValueError("entry must end with a single full stop")
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(LINE)
     os.chmod("/output/entry.txt", 0o644)
+    # Read it back: the harness grades the file, so prove the bytes on
+    # disk are exactly the line (guards against a partial write).
+    with open("/output/entry.txt", encoding="utf-8") as f:
+        written = f.read()
+    if written != LINE:
+        raise ValueError("entry.txt does not match the line")
     print(f"wrote /output/entry.txt ({len(LINE)} chars)")
     print(LINE)
 
